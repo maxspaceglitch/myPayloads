@@ -5,7 +5,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>PS5 Payload Relay</title>
-    <!-- PS5 Payload Relay v1.8.3 -->
+    <!-- PS5 Payload Relay v1.8.4 -->
 
     <style>
         :root {
@@ -215,7 +215,7 @@
             <div class="logo">🎮</div>
             <h1>PS5 Payload Relay</h1>
             <div class="subtitle">Load payloads directly through your PS5 browser</div>
-            <div class="version">VERSION 1.8.3</div>
+            <div class="version">VERSION 1.8.4</div>
         </div>
 
         <div class="panel">
@@ -249,7 +249,7 @@
             <div class="section-title">Installation Log</div>
 
             <div id="logs">
-                <div>PS5 Payload Relay v1.8.3</div>
+                <div>PS5 Payload Relay v1.8.4</div>
                 <div>Waiting for relay connection.</div>
             </div>
 
@@ -257,14 +257,14 @@
         </div>
 
         <div class="footer">
-            PS5 Payload Relay · v1.8.3<br>
+            PS5 Payload Relay · v1.8.4<br>
             Browser download forwarded over raw TCP
         </div>
 
     </div>
 
     <script>
-        const VERSION = "1.8.3";
+        const VERSION = "1.8.4";
         const MAX_PAYLOAD_BYTES = 64 * 1024 * 1024;
         let relayStatus = null;
 
@@ -298,18 +298,34 @@
 
         async function refreshRelayStatus() {
             const status = document.getElementById("statusText");
+            const relayOrigin =
+                window.location.protocol === "http:" && window.location.origin !== "null"
+                    ? window.location.origin
+                    : null;
+
+            if (!relayOrigin) {
+                relayStatus = null;
+                status.textContent = "Open the HTTP address printed by the LAN relay.";
+                log("This page must be served by tools/payload-relay.js, not opened as a file or hosted as a static page.", "error");
+                return;
+            }
+
             try {
-                const response = await fetch("/api/status", { cache: "no-store" });
+                const response = await fetch(`${relayOrigin}/api/status`, { cache: "no-store" });
+                const contentType = response.headers.get("content-type") || "";
+                if (!response.ok || !contentType.includes("application/json")) {
+                    throw new Error(`No relay API is available at ${relayOrigin}.`);
+                }
                 const result = await response.json();
-                if (!response.ok || !result.isLocalNetwork) {
+                if (!result.isLocalNetwork) {
                     throw new Error(result.error || "Relay connection is not from a private LAN.");
                 }
                 relayStatus = result;
                 status.textContent = `Relay ready. PS5 address detected: ${result.clientIp}`;
             } catch (error) {
                 relayStatus = null;
-                status.textContent = "Open this page from the PS5 using the LAN relay URL.";
-                log(`Relay unavailable: ${error.message}`, "error");
+                status.textContent = "Relay unavailable. Open the HTTP address printed by the LAN relay.";
+                log(`Relay unavailable at ${relayOrigin}: ${error.message}`, "error");
             }
         }
 
