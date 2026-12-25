@@ -1,334 +1,410 @@
-
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>PS5 Payload Installer</title>
-<!-- PS5 Payload Installer v1.7.0 -->
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PS5 Payload Relay</title>
+    <!-- PS5 Payload Relay v1.8.3 -->
 
-<style>
-:root {
-    color-scheme: dark;
-    --bg: #080b12;
-    --panel: #111827;
-    --border: #263247;
-    --text: #edf2fa;
-    --muted: #91a0b7;
-    --blue: #3985ff;
-    --green: #35cf91;
-    --red: #ff6464;
-}
+    <style>
+        :root {
+            color-scheme: dark;
+            --bg: #080b12;
+            --panel: #111827;
+            --border: #263247;
+            --text: #edf2fa;
+            --muted: #91a0b7;
+            --blue: #3985ff;
+            --green: #35cf91;
+            --red: #ff6464;
+        }
 
-* { box-sizing: border-box; }
+        * {
+            box-sizing: border-box;
+        }
 
-body {
-    margin: 0;
-    min-height: 100vh;
-    padding: 10px 14px;
-    background: radial-gradient(ellipse at top, #172849 0%, transparent 55%), var(--bg);
-    color: var(--text);
-    font-family: Arial, Helvetica, sans-serif;
-}
+        body {
+            margin: 0;
+            min-height: 100vh;
+            padding: 10px 14px;
+            background: radial-gradient(ellipse at top, #172849 0%, transparent 55%), var(--bg);
+            color: var(--text);
+            font-family: Arial, Helvetica, sans-serif;
+        }
 
-.container {
-    width: 100%;
-    max-width: 620px;
-    margin: 8px auto;
-}
+        .container {
+            width: 100%;
+            max-width: 620px;
+            margin: 8px auto;
+        }
 
-.header {
-    text-align: center;
-    margin-bottom: 12px;
-}
+        .header {
+            text-align: center;
+            margin-bottom: 12px;
+        }
 
-.logo {
-    font-size: 30px;
-    margin-bottom: 5px;
-}
+        .logo {
+            font-size: 30px;
+            margin-bottom: 5px;
+        }
 
-h1 {
-    font-size: 23px;
-    margin: 0 0 5px;
-}
+        h1 {
+            font-size: 23px;
+            margin: 0 0 5px;
+        }
 
-.subtitle {
-    color: var(--muted);
-    font-size: 12px;
-}
+        .subtitle {
+            color: var(--muted);
+            font-size: 12px;
+        }
 
-.version {
-    display: inline-block;
-    margin-top: 7px;
-    padding: 4px 9px;
-    border: 1px solid var(--border);
-    border-radius: 20px;
-    color: var(--muted);
-    font-size: 10px;
-}
+        .version {
+            display: inline-block;
+            margin-top: 7px;
+            padding: 4px 9px;
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            color: var(--muted);
+            font-size: 10px;
+        }
 
-.panel {
-    background: rgba(17, 24, 39, 0.96);
-    border: 1px solid var(--border);
-    border-radius: 12px;
-    padding: 14px;
-    margin-bottom: 10px;
-}
+        .panel {
+            background: rgba(17, 24, 39, 0.96);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 14px;
+            margin-bottom: 10px;
+        }
 
-.section-title {
-    font-size: 14px;
-    font-weight: bold;
-    margin-bottom: 12px;
-}
+        .section-title {
+            font-size: 14px;
+            font-weight: bold;
+            margin-bottom: 12px;
+        }
 
-.field {
-    margin-bottom: 10px;
-}
+        .field {
+            margin-bottom: 10px;
+        }
 
-label {
-    display: block;
-    color: var(--muted);
-    font-size: 11px;
-    margin-bottom: 5px;
-}
+        label {
+            display: block;
+            color: var(--muted);
+            font-size: 11px;
+            margin-bottom: 5px;
+        }
 
-input {
-    width: 100%;
-    padding: 10px 12px;
-    border: 1px solid var(--border);
-    border-radius: 8px;
-    background: #080e1a;
-    color: var(--text);
-    outline: none;
-    font-size: 13px;
-}
+        input {
+            width: 100%;
+            padding: 10px 12px;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            background: #080e1a;
+            color: var(--text);
+            outline: none;
+            font-size: 13px;
+        }
 
-input:focus {
-    border-color: var(--blue);
-}
+        input:focus {
+            border-color: var(--blue);
+        }
 
-.hint {
-    color: var(--muted);
-    font-size: 10px;
-    line-height: 1.4;
-    margin-top: 4px;
-}
+        .hint {
+            color: var(--muted);
+            font-size: 10px;
+            line-height: 1.4;
+            margin-top: 4px;
+        }
 
-button {
-    width: 100%;
-    border: 0;
-    border-radius: 8px;
-    padding: 12px;
-    background: var(--blue);
-    color: white;
-    font-size: 14px;
-    font-weight: bold;
-    cursor: pointer;
-    margin-top: 5px;
-}
+        button {
+            width: 100%;
+            border: 0;
+            border-radius: 8px;
+            padding: 12px;
+            background: var(--blue);
+            color: white;
+            font-size: 14px;
+            font-weight: bold;
+            cursor: pointer;
+            margin-top: 5px;
+        }
 
-button:active { opacity: 0.75; }
-button:disabled { opacity: 0.5; cursor: not-allowed; }
+        button:active {
+            opacity: 0.75;
+        }
 
-.status {
-    display: flex;
-    align-items: center;
-    gap: 9px;
-    padding: 9px;
-    background: #080e1a;
-    border: 1px solid var(--border);
-    border-radius: 8px;
-    font-size: 12px;
-    margin-top: 10px;
-}
+        button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
 
-.dot {
-    width: 8px;
-    height: 8px;
-    border-radius: 50%;
-    background: var(--muted);
-    flex-shrink: 0;
-}
+        .status {
+            display: flex;
+            align-items: center;
+            gap: 9px;
+            padding: 9px;
+            background: #080e1a;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            font-size: 12px;
+            margin-top: 10px;
+        }
 
-.dot.green { background: var(--green); }
-.dot.red { background: var(--red); }
+        .dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: var(--muted);
+            flex-shrink: 0;
+        }
 
-#logs {
-    background: #080e1a;
-    border: 1px solid var(--border);
-    border-radius: 8px;
-    padding: 9px;
-    height: 65px;
-    max-height: 65px;
-    overflow-y: auto;
-    font-family: monospace;
-    font-size: 10px;
-    line-height: 1.5;
-    color: #a8b8d0;
-    overflow-wrap: anywhere;
-}
+        .dot.green {
+            background: var(--green);
+        }
 
-.log-success { color: var(--green); }
-.log-error { color: var(--red); }
+        .dot.red {
+            background: var(--red);
+        }
 
-.clear {
-    background: transparent;
-    border: 1px solid var(--border);
-    color: var(--muted);
-    padding: 8px;
-    font-size: 11px;
-    margin-top: 7px;
-}
+        #logs {
+            background: #080e1a;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 9px;
+            height: 65px;
+            max-height: 65px;
+            overflow-y: auto;
+            font-family: monospace;
+            font-size: 10px;
+            line-height: 1.5;
+            color: #a8b8d0;
+            overflow-wrap: anywhere;
+        }
 
-.footer {
-    text-align: center;
-    color: #66758d;
-    font-size: 10px;
-    margin-top: 12px;
-    line-height: 1.5;
-}
-</style>
+        .log-success {
+            color: var(--green);
+        }
+
+        .log-error {
+            color: var(--red);
+        }
+
+        .clear {
+            background: transparent;
+            border: 1px solid var(--border);
+            color: var(--muted);
+            padding: 8px;
+            font-size: 11px;
+            margin-top: 7px;
+        }
+
+        .footer {
+            text-align: center;
+            color: #66758d;
+            font-size: 10px;
+            margin-top: 12px;
+            line-height: 1.5;
+        }
+    </style>
 </head>
 
 <body>
-<div class="container">
+    <div class="container">
 
-    <div class="header">
-        <div class="logo">🎮</div>
-        <h1>PS5 Payload Installer</h1>
-        <div class="subtitle">Load payloads directly through your PS5 browser</div>
-        <div class="version">VERSION 1.7.0</div>
+        <div class="header">
+            <div class="logo">🎮</div>
+            <h1>PS5 Payload Relay</h1>
+            <div class="subtitle">Load payloads directly through your PS5 browser</div>
+            <div class="version">VERSION 1.8.3</div>
+        </div>
+
+        <div class="panel">
+            <div class="section-title">Payload Configuration</div>
+
+            <div class="field">
+                <label for="port">PS5 TCP Payload Port</label>
+                <input id="port" type="number" value="9021">
+                <div class="hint">Run ElNino first so the PS5 listener is active. The relay targets the private IP address of the browser that opened this page.</div>
+            </div>
+
+            <div class="field">
+                <label for="payload">Payload URL</label>
+                <input id="payload" type="text"
+                    value="https://raw.githubusercontent.com/BreadJS/elnino/main/payloads/pldmgr_v0.6.6.elf"
+                    spellcheck="false" autocomplete="off">
+                <div class="hint">Use a direct HTTPS ELF URL whose host permits browser CORS requests, such as raw.githubusercontent.com.</div>
+            </div>
+
+            <div class="status">
+                <span class="dot" id="statusDot"></span>
+                <span id="statusText">Connecting to the LAN relay...</span>
+            </div>
+
+            <button id="loadButton" onclick="loadPayload()">
+                SEND ELF TO PS5
+            </button>
+        </div>
+
+        <div class="panel">
+            <div class="section-title">Installation Log</div>
+
+            <div id="logs">
+                <div>PS5 Payload Relay v1.8.3</div>
+                <div>Waiting for relay connection.</div>
+            </div>
+
+            <button class="clear" onclick="clearLogs()">CLEAR LOGS</button>
+        </div>
+
+        <div class="footer">
+            PS5 Payload Relay · v1.8.3<br>
+            Browser download forwarded over raw TCP
+        </div>
+
     </div>
 
-    <div class="panel">
-        <div class="section-title">Payload Configuration</div>
+    <script>
+        const VERSION = "1.8.3";
+        const MAX_PAYLOAD_BYTES = 64 * 1024 * 1024;
+        let relayStatus = null;
 
-        <div class="field">
-            <label for="loader">PS5 ELF Loader Address</label>
-            <input id="loader" type="text" value="127.0.0.1"
-                   spellcheck="false" autocomplete="off">
-            <div class="hint">Use 127.0.0.1 when this page is opened on the PS5.</div>
-        </div>
+        function log(message, type = "") {
+            const logs = document.getElementById("logs");
+            const entry = document.createElement("div");
 
-        <div class="field">
-            <label for="port">ELF Loader Port</label>
-            <input id="port" type="number" value="9021">
-        </div>
+            entry.textContent = "[" + new Date().toLocaleTimeString() + "] " + message;
 
-        <div class="field">
-            <label for="payload">Payload URL</label>
-            <input id="payload" type="text"
-                   value="https://cdn.jsdelivr.net/gh/BreadJS/elnino@main/payloads/pldmgr_v0.6.6.elf"
-                   spellcheck="false" autocomplete="off">
-            <div class="hint">Direct, uncompressed ELF file URL. jsDelivr mirror preferred.</div>
-        </div>
+            if (type === "success") entry.className = "log-success";
+            if (type === "error") entry.className = "log-error";
 
-        <button id="loadButton" onclick="loadPayload()">
-            LOAD PAYLOAD MANAGER
-        </button>
+            logs.appendChild(entry);
+            logs.scrollTop = logs.scrollHeight;
+        }
 
-        <div class="status">
-            <span class="dot" id="statusDot"></span>
-            <span id="statusText">Ready — waiting for your command</span>
-        </div>
-    </div>
+        function setStatus(message, type = "") {
+            document.getElementById("statusText").textContent = message;
 
-    <div class="panel">
-        <div class="section-title">Installation Log</div>
+            const dot = document.getElementById("statusDot");
+            dot.className = "dot";
 
-        <div id="logs">
-            <div>PS5 Payload Installer v1.7.0</div>
-            <div>Ready.</div>
-        </div>
+            if (type === "success") dot.classList.add("green");
+            if (type === "error") dot.classList.add("red");
+        }
 
-        <button class="clear" onclick="clearLogs()">CLEAR LOGS</button>
-    </div>
+        function clearLogs() {
+            document.getElementById("logs").innerHTML = "";
+            log("Logs cleared.");
+        }
 
-    <div class="footer">
-        PS5 Payload Installer · v1.7.0<br>
-        ELF delivery through the PS5 local loader
-    </div>
+        async function refreshRelayStatus() {
+            const status = document.getElementById("statusText");
+            try {
+                const response = await fetch("/api/status", { cache: "no-store" });
+                const result = await response.json();
+                if (!response.ok || !result.isLocalNetwork) {
+                    throw new Error(result.error || "Relay connection is not from a private LAN.");
+                }
+                relayStatus = result;
+                status.textContent = `Relay ready. PS5 address detected: ${result.clientIp}`;
+            } catch (error) {
+                relayStatus = null;
+                status.textContent = "Open this page from the PS5 using the LAN relay URL.";
+                log(`Relay unavailable: ${error.message}`, "error");
+            }
+        }
 
-</div>
+        async function loadPayload() {
+            const port = document.getElementById("port").value.trim();
+            const payload = document.getElementById("payload").value.trim();
+            const button = document.getElementById("loadButton");
 
-<script>
-const VERSION = "1.7.0";
+            if (!relayStatus) {
+                setStatus("Open this page from the PS5 using the LAN relay URL.", "error");
+                log("Local relay is not connected.", "error");
+                return;
+            }
 
-function log(message, type = "") {
-    const logs = document.getElementById("logs");
-    const entry = document.createElement("div");
+            if (!port || !payload) {
+                setStatus("Please fill in all fields.", "error");
+                log("Missing configuration.", "error");
+                return;
+            }
 
-    entry.textContent = "[" + new Date().toLocaleTimeString() + "] " + message;
+            if (!/^https:\/\/.+\.elf(?:[?#].*)?$/i.test(payload)) {
+                setStatus("Please enter a valid HTTPS ELF URL.", "error");
+                log("Invalid payload URL.", "error");
+                return;
+            }
 
-    if (type === "success") entry.className = "log-success";
-    if (type === "error") entry.className = "log-error";
+            const portNumber = Number(port);
 
-    logs.appendChild(entry);
-    logs.scrollTop = logs.scrollHeight;
-}
+            if (!Number.isInteger(portNumber) || portNumber < 1 || portNumber > 65535) {
+                setStatus("Invalid port number.", "error");
+                log("Invalid loader port.", "error");
+                return;
+            }
 
-function setStatus(message, type = "") {
-    document.getElementById("statusText").textContent = message;
+            button.disabled = true;
+            button.textContent = "DOWNLOADING ELF...";
+            setStatus("Downloading ELF in the PS5 browser...");
+            log(`Downloading ${payload}`);
 
-    const dot = document.getElementById("statusDot");
-    dot.className = "dot";
+            try {
+                const download = await fetch(payload, { mode: "cors", redirect: "follow" });
+                if (!download.ok) {
+                    throw new Error(`Payload host returned HTTP ${download.status}.`);
+                }
+                if (new URL(download.url).protocol !== "https:") {
+                    throw new Error("Payload download redirected away from HTTPS.");
+                }
+                const contentLength = Number(download.headers.get("content-length"));
+                if (Number.isFinite(contentLength) && contentLength > MAX_PAYLOAD_BYTES) {
+                    throw new Error("ELF exceeds the 64 MiB limit.");
+                }
 
-    if (type === "success") dot.classList.add("green");
-    if (type === "error") dot.classList.add("red");
-}
+                const elf = await download.arrayBuffer();
+                if (elf.byteLength > MAX_PAYLOAD_BYTES) {
+                    throw new Error("ELF exceeds the 64 MiB limit.");
+                }
+                const bytes = new Uint8Array(elf);
+                if (
+                    bytes.length < 64 ||
+                    bytes[0] !== 0x7f ||
+                    bytes[1] !== 0x45 ||
+                    bytes[2] !== 0x4c ||
+                    bytes[3] !== 0x46 ||
+                    bytes[4] !== 2 ||
+                    bytes[5] !== 1 ||
+                    bytes[18] !== 0x3e ||
+                    bytes[19] !== 0
+                ) {
+                    throw new Error("Downloaded file is not a 64-bit little-endian x86-64 ELF.");
+                }
 
-function clearLogs() {
-    document.getElementById("logs").innerHTML = "";
-    log("Logs cleared.");
-}
+                button.textContent = "SENDING ELF...";
+                setStatus(`Forwarding ${bytes.length} bytes to ${relayStatus.clientIp}:${portNumber}...`);
+                log(`Forwarding ${bytes.length} raw ELF bytes to the PS5 relay.`);
+                const transfer = await fetch(`/api/inject?port=${portNumber}`, {
+                    method: "POST",
+                    headers: { "Content-Type": "application/octet-stream" },
+                    body: elf,
+                });
+                const result = await transfer.json();
+                if (!transfer.ok) throw new Error(result.error || `Relay returned HTTP ${transfer.status}.`);
 
-function loadPayload() {
-    const loader = document.getElementById("loader").value.trim();
-    const port = document.getElementById("port").value.trim();
-    const payload = document.getElementById("payload").value.trim();
-    const button = document.getElementById("loadButton");
+                setStatus(`Sent ${result.bytes} bytes to ${result.target}. Launch is not confirmed.`, "success");
+                log(result.message, "success");
+            } catch (error) {
+                setStatus(`Transfer failed: ${error.message}`, "error");
+                log(`Transfer failed: ${error.message}`, "error");
+            } finally {
+                button.disabled = false;
+                button.textContent = "SEND ELF TO PS5";
+            }
+        }
 
-    if (!loader || !port || !payload) {
-        setStatus("Please fill in all fields.", "error");
-        log("Missing configuration.", "error");
-        return;
-    }
-
-    if (!/^https:\/\/.+\.elf(?:[?#].*)?$/i.test(payload)) {
-        setStatus("Please enter a valid HTTPS ELF URL.", "error");
-        log("Invalid payload URL.", "error");
-        return;
-    }
-
-    const portNumber = Number(port);
-
-    if (!Number.isInteger(portNumber) || portNumber < 1 || portNumber > 65535) {
-        setStatus("Invalid port number.", "error");
-        log("Invalid loader port.", "error");
-        return;
-    }
-
-    const destination =
-        "http://" + loader + ":" + portNumber +
-        "/?uri=" + encodeURIComponent(payload);
-
-    log("Starting payload delivery...");
-    log("Loader: http://" + loader + ":" + portNumber);
-    log("Payload: " + payload);
-    log("Preparing direct browser navigation...");
-
-    setStatus("Launching payload loader...", "success");
-
-    button.disabled = true;
-    button.textContent = "LAUNCHING...";
-
-    log("Using ElNino-style navigation.", "success");
-    log("The PS5 ELF loader will retrieve the ELF.", "success");
-
-    setTimeout(function() {
-        window.location.href = destination;
-    }, 3000);
-}
-</script>
+        refreshRelayStatus();
+    </script>
 </body>
+
 </html>
