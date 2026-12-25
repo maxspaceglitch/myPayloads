@@ -5,8 +5,11 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>PS5 Payload Installer</title>
+
 <style>
-* { box-sizing: border-box; }
+* {
+  box-sizing: border-box;
+}
 
 body {
   margin: 0;
@@ -17,98 +20,304 @@ body {
   background: #10131c;
   color: white;
   font-family: Arial, sans-serif;
+  padding: 20px;
 }
 
 .container {
-  width: 90%;
+  width: 100%;
   max-width: 550px;
-  padding: 35px;
+  padding: 30px;
   background: #1c2230;
+  border: 1px solid #30394b;
   border-radius: 18px;
-  text-align: center;
 }
 
-h1 { font-size: 28px; }
+h1 {
+  font-size: 27px;
+  text-align: center;
+  margin-top: 0;
+}
 
-p { color: #aab4c5; }
+.subtitle {
+  text-align: center;
+  color: #aab4c5;
+  margin-bottom: 28px;
+}
+
+label {
+  display: block;
+  margin-bottom: 8px;
+  color: #aab4c5;
+}
 
 input {
   width: 100%;
-  padding: 16px;
-  margin: 20px 0;
+  padding: 15px;
+  margin-bottom: 18px;
   background: #10131c;
   border: 1px solid #414b60;
   border-radius: 9px;
   color: white;
-  font-size: 18px;
+  font-size: 17px;
 }
 
 button {
   width: 100%;
-  padding: 19px;
+  padding: 17px;
   border: none;
   border-radius: 9px;
   background: #2878ed;
   color: white;
-  font-size: 18px;
+  font-size: 17px;
   font-weight: bold;
+  cursor: pointer;
+  margin-bottom: 10px;
 }
 
 button:active {
   background: #155bc0;
 }
 
+button.secondary {
+  background: #30394b;
+  font-size: 14px;
+}
+
 .status {
+  text-align: center;
+  padding: 14px;
+  margin: 12px 0;
+  border-radius: 8px;
+  background: #10131c;
+  color: #aab4c5;
+  overflow-wrap: anywhere;
+}
+
+.log-title {
+  margin-top: 22px;
+  margin-bottom: 9px;
+  font-size: 14px;
+  color: #aab4c5;
+}
+
+#logs {
+  background: #080b12;
+  color: #8ee6a0;
+  padding: 15px;
+  border-radius: 9px;
+  text-align: left;
+  white-space: pre-wrap;
+  overflow-y: auto;
+  overflow-x: auto;
+  max-height: 260px;
+  min-height: 110px;
+  font-family: monospace;
+  font-size: 12px;
+  line-height: 1.7;
+  overflow-wrap: anywhere;
+}
+
+.footer {
+  text-align: center;
+  color: #68758b;
+  font-size: 12px;
   margin-top: 20px;
-  font-size: 15px;
 }
 </style>
 </head>
 
 <body>
+
 <div class="container">
 
   <h1>PS5 Payload Installer</h1>
-  <p>Payload Manager v0.6.6</p>
+
+  <div class="subtitle">
+    Payload Manager v0.6.6
+  </div>
+
+  <label for="ip">PS5 IP Address</label>
 
   <input
     id="ip"
     type="text"
     value="192.168.1.12"
-    placeholder="PS5 IP Address"
+    placeholder="192.168.1.12"
   >
 
-  <button onclick="installPayload()">
+  <button id="install" onclick="installPayload()">
     INSTALL PAYLOAD MANAGER
   </button>
 
+  <button class="secondary" onclick="checkPayload()">
+    CHECK HOSTED ELF
+  </button>
+
   <div class="status" id="status">
-    Ready to launch
+    Ready
+  </div>
+
+  <div class="log-title">INSTALLATION LOGS</div>
+
+  <div id="logs">Waiting for action...</div>
+
+  <button class="secondary" onclick="clearLogs()">
+    CLEAR LOGS
+  </button>
+
+  <div class="footer">
+    PS5 Payload Installer · GitHub Pages
   </div>
 
 </div>
 
 <script>
+
 const PAYLOAD_URL =
   "https://maxspaceglitch.github.io/myPayloads/payloads/pldmgr_v0.6.6.elf";
 
-function installPayload() {
+function log(message) {
+  const output = document.getElementById("logs");
+
+  const time = new Date().toLocaleTimeString();
+
+  output.textContent +=
+    `[${time}] ${message}\n`;
+
+  output.scrollTop = output.scrollHeight;
+}
+
+function setStatus(message) {
+  document.getElementById("status").textContent = message;
+}
+
+function clearLogs() {
+  document.getElementById("logs").textContent = "";
+  setStatus("Ready");
+}
+
+function getPS5IP() {
   const ip = document.getElementById("ip").value.trim();
-  const status = document.getElementById("status");
 
   if (!/^(\d{1,3}\.){3}\d{1,3}$/.test(ip)) {
-    status.textContent = "Invalid PS5 IP address";
+    throw new Error("Invalid PS5 IP address");
+  }
+
+  return ip;
+}
+
+async function checkPayload() {
+
+  log("Checking hosted ELF...");
+  log("URL: " + PAYLOAD_URL);
+
+  setStatus("Checking GitHub Pages...");
+
+  try {
+
+    const response = await fetch(PAYLOAD_URL, {
+      method: "HEAD",
+      cache: "no-store"
+    });
+
+    log("HTTP Status: " + response.status);
+
+    if (!response.ok) {
+      throw new Error("ELF file unavailable");
+    }
+
+    const length = response.headers.get("content-length");
+
+    log("Content-Type: " +
+      (response.headers.get("content-type") || "Unknown"));
+
+    log("Content-Length: " +
+      (length || "Not provided"));
+
+    log("ELF URL is accessible.");
+
+    setStatus("Hosted ELF is accessible.");
+
+  } catch (error) {
+
+    log("ERROR: " + error.message);
+    setStatus("Failed: " + error.message);
+
+  }
+}
+
+async function installPayload() {
+
+  let ip;
+
+  try {
+    ip = getPS5IP();
+  } catch (error) {
+    log("ERROR: " + error.message);
+    setStatus(error.message);
     return;
   }
 
-  status.textContent = "Sending payload to PS5...";
+  document.getElementById("logs").textContent = "";
 
-  const url =
-    "http://" + ip + ":9021/?uri=" +
-    encodeURIComponent(PAYLOAD_URL);
+  log("================================");
+  log("PS5 PAYLOAD INSTALLER");
+  log("================================");
 
-  window.location.href = url;
+  log("PS5 IP: " + ip);
+  log("Loader Port: 9021");
+  log("Payload: Payload Manager v0.6.6");
+
+  try {
+
+    log("Checking GitHub Pages payload...");
+
+    setStatus("Checking hosted ELF...");
+
+    const response = await fetch(PAYLOAD_URL, {
+      method: "HEAD",
+      cache: "no-store"
+    });
+
+    if (!response.ok) {
+      throw new Error(
+        "GitHub Pages returned HTTP " + response.status
+      );
+    }
+
+    log("GitHub Pages: HTTP " + response.status);
+    log("Hosted ELF is accessible.");
+
+    const target =
+      `http://${ip}:9021/?uri=${encodeURIComponent(PAYLOAD_URL)}`;
+
+    log("================================");
+    log("ELF LOADER REQUEST");
+    log("================================");
+
+    log("Target: " + target);
+    log("Opening PS5 ELF Loader...");
+    log("Browser response cannot be monitored after navigation.");
+
+    setStatus("Opening PS5 ELF Loader...");
+
+    window.location.href = target;
+
+  } catch (error) {
+
+    log("================================");
+    log("INSTALLATION ERROR");
+    log(error.message);
+
+    setStatus("Failed: " + error.message);
+
+  }
 }
+
+log("Installer initialized.");
+log("Payload URL configured.");
+log("Default PS5 IP: 192.168.1.12");
+
 </script>
 
 </body>
